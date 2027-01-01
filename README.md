@@ -1,8 +1,8 @@
-# CodeLens-AI
+# 🔍 CodeLens-AI
 
 Check the code quality and security of a public GitHub repository’s Python code. CodeLens-AI runs Ruff and Bandit, scores the results, and can explain the findings in plain language using Groq.
 
-## Screenshots
+## 📸 Screenshots
 
 ![Analyze page](docs/images/home.png)
 
@@ -10,7 +10,7 @@ Check the code quality and security of a public GitHub repository’s Python cod
 
 ![Analysis history](docs/images/history.png)
 
-## Features
+## ✨ Features
 
 - Analyze a public repository from its GitHub URL
 - Code quality checks with Ruff and security checks with Bandit
@@ -20,11 +20,20 @@ Check the code quality and security of a public GitHub repository’s Python cod
 - Comparison of two analyses of the same repository
 - Web interface with light and dark mode
 
-## Tech stack
+## 🛠️ Tech stack
 
-Python, FastAPI, Ruff, Bandit, Groq API, SQLite, HTML, CSS and JavaScript
+| Layer | Tools |
+| --- | --- |
+| 🐍 Language | Python |
+| ⚡ Backend | FastAPI, Uvicorn |
+| 🧹 Code quality | Ruff |
+| 🛡️ Security | Bandit |
+| 🤖 AI | Groq API |
+| 🗄️ Database | SQLite |
+| 🎨 Frontend | HTML, CSS, JavaScript |
+| 🧪 Testing | Pytest |
 
-## Getting started
+## 🚀 Getting started
 
 Requires Python 3.10 or newer.
 
@@ -51,7 +60,7 @@ GROQ_MODEL=openai/gpt-oss-120b
 
 Static analysis works without a key.
 
-## How scoring works
+## 📊 How scoring works
 
 | Score | Calculation |
 | --- | --- |
@@ -61,7 +70,7 @@ Static analysis works without a key.
 
 Grades: A (90+), B (80+), C (70+), D (60+), F (below 60). Scores never go below 0.
 
-## API
+## 🔌 API
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
@@ -71,13 +80,13 @@ Grades: A (90+), B (80+), C (70+), D (60+), F (below 60). Scores never go below 
 | GET | `/api/history/{id}` | Get one report |
 | GET | `/api/compare/{first_id}/{second_id}` | Compare two analyses |
 
-## Tests
+## 🧪 Tests
 
 ```bash
 pytest tests
 ```
 
-## Limits
+## ⚠️ Limits
 
 - Public GitHub repositories and Python files only
 - Maximum 20 MB download, 50 MB extracted and 2,000 files
