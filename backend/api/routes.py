@@ -1,18 +1,22 @@
-import httpx
-
 from pathlib import Path
+
+import httpx
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from backend.database.db import AnalysisDatabase
-from backend.services.repository import RepositoryProcessor
+from backend.services.ai_analyzer import AIAnalyzer
 from backend.services.analysis_engine import AnalysisEngine
+from backend.services.repository import RepositoryProcessor
 
 
-# Initialize API Router
+# ==========================================
+# API ROUTER
+# ==========================================
+
 router = APIRouter(
     prefix="/api",
-    tags=["Analysis"]
+    tags=["Analysis"],
 )
 
 
@@ -27,6 +31,8 @@ class RepositoryRequest(BaseModel):
         max_length=300,
         description="Public GitHub repository URL",
     )
+
+    use_ai: bool = False
 
 
 # ==========================================
@@ -54,18 +60,18 @@ def analyze_repository(request: RepositoryRequest):
     temp_dir = None
 
     try:
-        # Download repository
+        # Step 1: Download GitHub repository
         project_path, temp_dir = processor.download(
             request.github_url
         )
 
-        # Run Ruff + Bandit + Scoring
+        # Step 2: Run Ruff, Bandit, and scoring
         report = engine.analyze(str(project_path))
 
-        # Remove temporary server path
+        # Step 3: Remove temporary server path
         report.pop("project_path", None)
 
-        # Convert absolute file paths to relative paths
+        # Step 4: Convert absolute paths to relative paths
         for finding in report.get("findings", []):
 
             file_path = finding.get("file", "")
@@ -79,7 +85,28 @@ def analyze_repository(request: RepositoryRequest):
                 finding["file"] = Path(file_path).name
 
         # ==================================
-        # SAVE ANALYSIS TO SQLITE
+        # STEP 5: OPTIONAL AI ANALYSIS
+        # ==================================
+
+        if request.use_ai:
+
+            ai_analyzer = AIAnalyzer()
+
+            report["ai_analysis"] = (
+                ai_analyzer.explain_findings(
+                    report.get("findings", [])
+                )
+            )
+
+        else:
+            report["ai_analysis"] = {
+                "enabled": False,
+                "message": "AI analysis not requested.",
+                "explanation": None,
+            }
+
+        # ==================================
+        # STEP 6: SAVE ANALYSIS TO SQLITE
         # ==================================
 
         database = AnalysisDatabase()
@@ -89,13 +116,20 @@ def analyze_repository(request: RepositoryRequest):
             report,
         )
 
-        # Return complete analysis
+        # ==================================
+        # STEP 7: RETURN COMPLETE REPORT
+        # ==================================
+
         return {
             "status": "success",
             "analysis_id": analysis_id,
             "repository_url": request.github_url,
             "report": report,
         }
+
+    # ======================================
+    # ERROR HANDLING
+    # ======================================
 
     except ValueError as exc:
         raise HTTPException(
@@ -177,7 +211,7 @@ def get_analysis_details(analysis_id: int):
 @router.get("/compare/{first_id}/{second_id}")
 def compare_analyses(
     first_id: int,
-    second_id: int
+    second_id: int,
 ):
 
     database = AnalysisDatabase()
